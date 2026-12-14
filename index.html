@@ -3,124 +3,235 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11110f">
 <title>今夜、何観る？</title>
 
 <style>
-* { box-sizing: border-box; }
+:root {
+  --bg: #11110f;
+  --surface: #1c1c19;
+  --surface2: #252520;
+  --text: #f5f2eb;
+  --muted: #99968d;
+  --accent: #e9a15b;
+  --border: #34342e;
+}
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  background: #111318;
-  color: #f5f5f5;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .container {
-  max-width: 760px;
+  width: 100%;
+  max-width: 620px;
   margin: auto;
-  padding: 45px 24px;
+  padding: 28px 22px 100px;
 }
 
 header {
-  color: #aaa;
+  font-size: 11px;
   letter-spacing: 3px;
-  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
   margin-bottom: 65px;
 }
 
-h1 {
-  font-size: clamp(38px, 8vw, 56px);
-  line-height: 1.3;
-}
-
-.subtitle {
-  color: #999;
-  line-height: 1.8;
+.hero {
   margin-bottom: 55px;
 }
 
-.section { margin-bottom: 38px; }
+.eyebrow {
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
 
-.section h2 { font-size: 17px; }
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(48px, 12vw, 68px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+  margin: 0;
+  font-weight: 500;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 2;
+  margin-top: 22px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 40px 0;
+}
+
+.section {
+  margin-bottom: 40px;
+}
+
+.section-number {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.section h2 {
+  font-size: 19px;
+  margin: 0 0 18px;
+  font-weight: 600;
+}
+
+.section-note {
+  color: var(--muted);
+  font-size: 12px;
+  margin: -9px 0 17px;
+}
 
 .options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .option {
-  background: #1b1e25;
-  border: 1px solid #41444d;
-  color: #ddd;
-  padding: 13px 17px;
-  border-radius: 8px;
+  min-height: 53px;
+  padding: 12px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: #d9d6ce;
+  font-size: 14px;
   cursor: pointer;
+  transition: .2s;
 }
 
 .option.selected {
-  background: #e50914;
-  border-color: #e50914;
-  color: white;
+  background: rgba(233,161,91,.13);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.option:active {
+  transform: scale(.97);
 }
 
 .main {
   width: 100%;
-  background: #e50914;
-  color: white;
+  min-height: 60px;
+  margin-top: 10px;
+  background: var(--accent);
   border: none;
-  border-radius: 8px;
-  padding: 18px;
-  font-size: 17px;
-  font-weight: bold;
+  border-radius: 7px;
+  color: #17130f;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-#results { margin-top: 45px; }
+.main:active {
+  opacity: .8;
+}
+
+#results {
+  margin-top: 55px;
+  scroll-margin-top: 25px;
+}
+
+.results-heading {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.results-subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 25px;
+}
 
 .movie {
-  background: #1b1e25;
-  border: 1px solid #30333c;
-  padding: 22px;
-  border-radius: 10px;
-  margin-bottom: 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 23px 20px;
+  margin-bottom: 13px;
 }
 
 .movie h3 {
-  font-size: 20px;
+  font-size: 21px;
+  line-height: 1.5;
   margin: 0 0 12px;
 }
 
 .info {
-  color: #aaa;
-  font-size: 13px;
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1.8;
+  margin-bottom: 16px;
 }
 
 .description {
-  color: #ddd;
+  color: #c7c4bb;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.9;
+  margin-bottom: 22px;
 }
 
 .movie button {
+  width: 100%;
+  min-height: 48px;
   background: transparent;
-  border: 1px solid #e50914;
-  color: white;
-  padding: 10px 16px;
+  border: 1px solid var(--accent);
   border-radius: 6px;
-  cursor: pointer;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.movie button:disabled {
+  opacity: .6;
 }
 
 .status {
-  color: #aaa;
-  line-height: 1.8;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
 }
 
 footer {
-  margin-top: 80px;
+  margin-top: 85px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
   text-align: center;
-  color: #666;
-  font-size: 12px;
+  color: #66645e;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+@media (min-width: 600px) {
+  .container {
+    padding-top: 45px;
+  }
+
+  .options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 </style>
 </head>
@@ -131,51 +242,65 @@ footer {
 
 <header>TONIGHT'S MOVIE</header>
 
-<h1>今夜、<br>何を観る？</h1>
+<section class="hero">
+  <div class="eyebrow">YOUR NEXT MOVIE STARTS HERE</div>
 
-<p class="subtitle">
-観たい映画が見つからない。<br>
-そんな夜に、選ぶ楽しさを。
-</p>
+  <h1>今夜、<br>何を観る？</h1>
 
-<div class="section">
-<h2>01. 今の気分は？</h2>
-<div class="options" data-group="mood">
-<button class="option" data-value="爽快">スカッとしたい</button>
-<button class="option" data-value="感動">感動したい</button>
-<button class="option" data-value="笑い">笑いたい</button>
-<button class="option" data-value="思考">じっくり考えたい</button>
-<button class="option" data-value="緊張">ハラハラしたい</button>
-<button class="option" data-value="こだわらない">こだわらない</button>
-</div>
-</div>
+  <p class="subtitle">
+    観たい映画が見つからない。<br>
+    そんな夜に、選ぶ楽しさを。
+  </p>
+</section>
 
-<div class="section">
-<h2>02. 好きなジャンルは？</h2>
-<div class="options" data-group="genre">
-<button class="option" data-value="アクション">アクション</button>
-<button class="option" data-value="サスペンス">サスペンス</button>
-<button class="option" data-value="ドラマ">ドラマ</button>
-<button class="option" data-value="コメディ">コメディ</button>
-<button class="option" data-value="SF">SF</button>
-<button class="option" data-value="ホラー">ホラー</button>
-<button class="option" data-value="こだわらない">こだわらない</button>
-</div>
-</div>
+<div class="divider"></div>
 
-<div class="section">
-<h2>03. 視聴時間は？</h2>
-<div class="options" data-group="time">
-<button class="option" data-value="90">90分以内</button>
-<button class="option" data-value="120">120分以内</button>
-<button class="option" data-value="any">気にしない</button>
-</div>
-</div>
+<section class="section">
+  <div class="section-number">01 / MOOD</div>
+  <h2>今の気分は？</h2>
 
-<button class="main" id="searchButton">映画を探す</button>
+  <div class="options" data-group="mood">
+    <button class="option" data-value="爽快">スカッとしたい</button>
+    <button class="option" data-value="感動">感動したい</button>
+    <button class="option" data-value="笑い">笑いたい</button>
+    <button class="option" data-value="思考">じっくり考えたい</button>
+    <button class="option" data-value="緊張">ハラハラしたい</button>
+    <button class="option" data-value="こだわらない">こだわらない</button>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-number">02 / GENRE</div>
+  <h2>好きなジャンルは？</h2>
+
+  <div class="options" data-group="genre">
+    <button class="option" data-value="アクション">アクション</button>
+    <button class="option" data-value="サスペンス">サスペンス</button>
+    <button class="option" data-value="ドラマ">ドラマ</button>
+    <button class="option" data-value="コメディ">コメディ</button>
+    <button class="option" data-value="SF">SF</button>
+    <button class="option" data-value="ホラー">ホラー</button>
+    <button class="option" data-value="こだわらない">こだわらない</button>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-number">03 / TIME</div>
+  <h2>視聴時間は？</h2>
+
+  <div class="options" data-group="time">
+    <button class="option" data-value="90">90分以内</button>
+    <button class="option" data-value="120">120分以内</button>
+    <button class="option" data-value="any">気にしない</button>
+  </div>
+</section>
+
+<button class="main" id="searchButton">
+  この条件で映画を探す →
+</button>
 
 <div id="results">
-<p class="status">映画データを読み込んでいます...</p>
+  <p class="status">映画データを読み込んでいます...</p>
 </div>
 
 <footer>TONIGHT'S MOVIE</footer>
@@ -256,7 +381,7 @@ async function loadMovies() {
 function findMovie() {
 
   if (movies.length === 0) {
-    results.innerHTML = "<p>映画データがありません。</p>";
+    results.innerHTML = "<p class='status'>映画データがありません。</p>";
     return;
   }
 
@@ -291,19 +416,26 @@ function findMovie() {
   results.innerHTML = "";
 
   const heading = document.createElement("h2");
+  heading.className = "results-heading";
   heading.textContent = "今夜の候補";
   results.appendChild(heading);
+
+  const subtitle = document.createElement("p");
+  subtitle.className = "results-subtitle";
+  subtitle.textContent = `${filtered.length}作品が見つかりました`;
+  results.appendChild(subtitle);
 
   if (filtered.length === 0) {
 
     results.innerHTML +=
       "<p class='status'>条件に合う作品がありません。条件を変えてみてください。</p>";
 
+    results.scrollIntoView({ behavior: "smooth" });
     return;
 
   }
 
-  // 表示順をランダムにする
+  // ランダム表示
   filtered.sort(() => Math.random() - 0.5);
 
   filtered.forEach(movie => {
@@ -325,7 +457,7 @@ function findMovie() {
     description.textContent = movie.description || "";
 
     const button = document.createElement("button");
-    button.textContent = "これが観たい";
+    button.textContent = "これが観たい →";
 
     button.addEventListener("click", () => {
       saveSelection(movie, button);
@@ -336,6 +468,8 @@ function findMovie() {
     results.appendChild(card);
 
   });
+
+  results.scrollIntoView({ behavior: "smooth" });
 
 }
 
@@ -375,7 +509,7 @@ async function saveSelection(movie, button) {
       throw new Error(await response.text());
     }
 
-    button.textContent = "選択済み";
+    button.textContent = "✓ 選択済み";
 
     alert(`「${movie.title}」を選びました！`);
 
@@ -384,7 +518,7 @@ async function saveSelection(movie, button) {
     console.error(error);
 
     button.disabled = false;
-    button.textContent = "これが観たい";
+    button.textContent = "これが観たい →";
 
     alert("保存できませんでした。Supabaseの設定を確認してください。");
 
