@@ -6,9 +6,7 @@
 <title>今夜、何観る？</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -20,18 +18,18 @@ body {
 .container {
   max-width: 760px;
   margin: auto;
-  padding: 50px 24px;
+  padding: 45px 24px;
 }
 
 header {
-  color: #999;
+  color: #aaa;
   letter-spacing: 3px;
   font-size: 13px;
   margin-bottom: 65px;
 }
 
 h1 {
-  font-size: clamp(36px, 8vw, 56px);
+  font-size: clamp(38px, 8vw, 56px);
   line-height: 1.3;
   margin-bottom: 15px;
 }
@@ -42,9 +40,7 @@ h1 {
   margin-bottom: 55px;
 }
 
-.section {
-  margin-bottom: 38px;
-}
+.section { margin-bottom: 38px; }
 
 .section h2 {
   font-size: 17px;
@@ -85,9 +81,12 @@ h1 {
   cursor: pointer;
 }
 
-#results {
-  margin-top: 45px;
+.main:disabled {
+  opacity: .5;
+  cursor: wait;
 }
+
+#results { margin-top: 45px; }
 
 .movie {
   background: #1b1e25;
@@ -102,12 +101,12 @@ h1 {
   margin: 0 0 12px;
 }
 
-.movie .info {
+.info {
   color: #aaa;
   font-size: 13px;
 }
 
-.movie .description {
+.description {
   color: #ddd;
   font-size: 14px;
   line-height: 1.8;
@@ -122,10 +121,14 @@ h1 {
   cursor: pointer;
 }
 
+.movie button:disabled {
+  opacity: .5;
+}
+
 .status {
-  color: #999;
+  color: #aaa;
   font-size: 14px;
-  margin-top: 20px;
+  line-height: 1.8;
 }
 
 footer {
@@ -186,20 +189,33 @@ footer {
 
 <button class="main" id="searchButton">映画を探す</button>
 
-<div id="results"></div>
+<div id="results">
+<p class="status">映画データを読み込んでいます...</p>
+</div>
 
 <footer>TONIGHT'S MOVIE</footer>
 
 </div>
 
 <script>
+
+// Supabase接続設定
+const SUPABASE_URL =
+"https://ioohanfubbhooztlzovh.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_JTc9hkktszK_YGhMdYhfUA_Yl_FraUQ";
+
 let movies = [];
 const selections = {};
 
+// 選択ボタンの処理
 document.querySelectorAll(".options").forEach(group => {
+
   group.querySelectorAll(".option").forEach(button => {
 
     button.addEventListener("click", () => {
+
       const name = group.dataset.group;
 
       group.querySelectorAll(".option").forEach(b => {
@@ -207,37 +223,45 @@ document.querySelectorAll(".options").forEach(group => {
       });
 
       button.classList.add("selected");
+
       selections[name] = button.dataset.value;
+
     });
 
   });
+
 });
 
-// 外部映画データを読み込む
+// 映画データ読み込み
 async function loadMovies() {
+
   const results = document.getElementById("results");
 
   try {
+
     const response = await fetch("./movies.json");
 
     if (!response.ok) {
-      throw new Error("映画データを読み込めません");
+      throw new Error("映画データを取得できません");
     }
 
     movies = await response.json();
 
     results.innerHTML =
-      `<p class="status">${movies.length}作品のデータを読み込みました。</p>`;
+      `<p class="status">${movies.length}作品のデータを読み込みました。条件を選んでください。</p>`;
 
   } catch (error) {
+
     results.innerHTML =
       `<p class="status">映画データの読み込みに失敗しました。movies.jsonを確認してください。</p>`;
 
     console.error(error);
+
   }
+
 }
 
-// 条件に合う映画を検索
+// 映画検索
 function findMovie() {
 
   const results = document.getElementById("results");
@@ -247,7 +271,7 @@ function findMovie() {
     return;
   }
 
-  let filtered = movies.filter(movie => {
+  const filtered = movies.filter(movie => {
 
     if (
       selections.genre &&
@@ -268,13 +292,18 @@ function findMovie() {
     ) return false;
 
     return true;
+
   });
 
   results.innerHTML = "<h2>今夜の候補</h2>";
 
   if (filtered.length === 0) {
-    results.innerHTML += "<p>条件に合う作品がありません。条件を変えてみてください。</p>";
+
+    results.innerHTML +=
+      "<p class='status'>条件に合う作品がありません。条件を変えてみてください。</p>";
+
     return;
+
   }
 
   filtered.forEach(movie => {
@@ -298,19 +327,84 @@ function findMovie() {
     button.textContent = "これが観たい";
 
     button.addEventListener("click", () => {
-      alert(`「${movie.title}」を選びました！`);
+      saveSelection(movie, button);
     });
 
     card.append(title, info, description, button);
     results.appendChild(card);
 
   });
+
 }
 
+// Supabaseに選択データを保存
+async function saveSelection(movie, button) {
+
+  button.disabled = true;
+  button.textContent = "保存中...";
+
+  try {
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/movie_selections`,
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Prefer": "return=minimal"
+        },
+
+        body: JSON.stringify({
+
+          movie_title: movie.title,
+
+          mood: selections.mood || null,
+
+          genre: selections.genre || null,
+
+          viewing_time: selections.time || null
+
+        })
+
+      }
+    );
+
+    if (!response.ok) {
+
+      const error = await response.text();
+      throw new Error(error);
+
+    }
+
+    button.textContent = "選択済み";
+
+    alert(
+      `「${movie.title}」を選びました！\n選択データを保存しました。`
+    );
+
+  } catch (error) {
+
+    console.error("保存エラー:", error);
+
+    button.disabled = false;
+    button.textContent = "もう一度試す";
+
+    alert("保存できませんでした。接続設定を確認してください。");
+
+  }
+
+}
+
+// 検索ボタン
 document.getElementById("searchButton")
   .addEventListener("click", findMovie);
 
+// 初期読み込み
 loadMovies();
+
 </script>
 
 </body>
